@@ -166,6 +166,7 @@ dialog input[type=password]{width:100%;box-sizing:border-box;font:inherit;paddin
   <nav class="tabs" role="tablist" aria-label="Views">
     <button class="tab" role="tab" type="button" data-tab="gantt">Gantt chart</button>
     <button class="tab" role="tab" type="button" data-tab="checklist">Task checklist</button>
+    <div class="mode" id="modeTop" style="margin-left:auto;align-self:center"></div>
   </nav>
 
   <div class="view" id="view-gantt">
@@ -209,12 +210,12 @@ dialog input[type=password]{width:100%;box-sizing:border-box;font:inherit;paddin
 
 <dialog id="dlg">
   <h2>Turn on editing</h2>
-  <p style="font-size:.88rem;color:var(--muted)">Ticks are saved to this site's GitHub repository so everyone with the link sees them. Saving needs a GitHub token that can only write to this one repository.</p>
+  <p style="font-size:.88rem;color:var(--muted)">One-time setup on each device you edit from. Statuses are saved to this site's GitHub repository, so everyone with the link sees them. Saving needs a GitHub key that can only change this one repository.</p>
   <ol>
-    <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">GitHub → new fine-grained token</a>.</li>
-    <li>Repository access: <b>Only select repositories → project-plan</b>.</li>
-    <li>Permissions → Repository → <b>Contents: Read and write</b>. Generate, then copy it.</li>
-    <li>Paste it below. It stays in this browser only.</li>
+    <li>Open <a href="https://github.com/settings/personal-access-tokens/new?name=FYP+project+plan&amp;description=Lets+the+project+plan+page+save+task+statuses&amp;target_name=iqrachowdhree&amp;expires_in=270&amp;contents=write" target="_blank" rel="noopener">GitHub's new token page</a> (sign in to GitHub if asked).</li>
+    <li>Under <b>Repository access</b>, choose <b>Only select repositories</b> and pick <b>project-plan</b>.</li>
+    <li>Under <b>Permissions</b>, check <b>Contents</b> says <b>Read and write</b> (add it if it's missing).</li>
+    <li>Click <b>Generate token</b>, copy it, and paste it below. It stays in this browser only.</li>
   </ol>
   <label for="tok" style="font-size:.8rem;font-weight:600">GitHub token</label>
   <input id="tok" type="password" autocomplete="off" placeholder="github_pat_…">
@@ -502,9 +503,11 @@ function renderChecklist(){
   renderMode();
 }
 function renderMode(){
-  const m=document.getElementById('mode'); m.innerHTML='';
-  if(token){ m.append(el('span',null,saveState||'Editing on · ticks save to GitHub')); const b=el('button','btn','Stop editing'); b.type='button'; b.onclick=()=>{ls.del('gh-token');token=null;saveState='';renderAll();}; m.append(b); }
-  else { m.append(el('span',null,'View only')); const b=el('button','btn','Edit progress'); b.type='button'; b.onclick=()=>document.getElementById('dlg').showModal(); m.append(b); }
+  for(const id of ['mode','modeTop']){
+    const m=document.getElementById(id); if(!m) continue; m.innerHTML='';
+    if(token){ m.append(el('span',null,saveState||'Editing on · changes save for everyone')); const b=el('button','btn','Stop editing'); b.type='button'; b.onclick=()=>{ls.del('gh-token');token=null;saveState='';renderAll();}; m.append(b); }
+    else { m.append(el('span',null,'View only')); const b=el('button','btn','Edit progress'); b.type='button'; b.onclick=()=>document.getElementById('dlg').showModal(); m.append(b); }
+  }
 }
 function renderKeys(){
   const msWeek={S1:8,S2:17,S3:21,S4:31};
